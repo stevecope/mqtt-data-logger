@@ -23,7 +23,17 @@ from queue import Queue
 from command import command_input
 import command
 import sys
+from packaging import version
+
 print("Python version is", sys.version_info)
+
+# Check paho-mqtt version for API compatibility
+try:
+    import paho.mqtt
+    paho_version = paho.mqtt.__version__
+    use_callback_api_version = version.parse(paho_version) >= version.parse("2.0.0")
+except:
+    use_callback_api_version = False  # Default to False for older versions
 
 q=Queue()
 
@@ -38,7 +48,10 @@ def convert(t):
 class MQTTClient(mqtt.Client):#extend the paho client class
    run_flag=False #global flag used in multi loop
    def __init__(self,cname,**kwargs):
-      super(MQTTClient, self).__init__(mqtt.CallbackAPIVersion.VERSION1, cname,**kwargs)
+      if use_callback_api_version:
+         super(MQTTClient, self).__init__(mqtt.CallbackAPIVersion.VERSION1, cname,**kwargs)
+      else:
+         super(MQTTClient, self).__init__(cname,**kwargs)
       self.last_pub_time=time.time()
       self.topic_ack=[] #used to track subscribed topics
       self.run_flag=True
