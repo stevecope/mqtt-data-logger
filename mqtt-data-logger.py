@@ -38,7 +38,7 @@ def convert(t):
 class MQTTClient(mqtt.Client):#extend the paho client class
    run_flag=False #global flag used in multi loop
    def __init__(self,cname,**kwargs):
-      super(MQTTClient, self).__init__(cname,**kwargs)
+      super(MQTTClient, self).__init__(mqtt.CallbackAPIVersion.VERSION1, cname,**kwargs)
       self.last_pub_time=time.time()
       self.topic_ack=[] #used to track subscribed topics
       self.run_flag=True
